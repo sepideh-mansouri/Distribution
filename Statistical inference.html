@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability Distributions — Complete Reference</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f6f5f1;--bg3:#eeecea;
+  --text:#1a1a18;--text2:#5f5e5a;--text3:#909088;
+  --border:rgba(0,0,0,0.11);--border2:rgba(0,0,0,0.20);
+  --r:8px;--rl:12px;
+  --purple:#7F77DD;--teal:#1D9E75;--coral:#D85A30;
+  --pink:#D4537E;--amber:#EF9F27;--blue:#378ADD;
+  --green:#639922;--red:#E24B4A;--gray:#888780;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1a;--bg2:#242422;--bg3:#2c2c2a;
+    --text:#e8e6df;--text2:#a8a6a0;--text3:#6e6d67;
+    --border:rgba(255,255,255,0.09);--border2:rgba(255,255,255,0.17);
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg2);color:var(--text);min-height:100vh;padding:20px 12px}
+.container{max-width:900px;margin:0 auto}
+
+/* Header */
+.hdr{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:20px 24px;margin-bottom:18px}
+.hdr h1{font-size:21px;font-weight:500;margin-bottom:5px}
+.hdr p{font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:12px}
+.hdr-badges{display:flex;gap:6px;flex-wrap:wrap}
+.hb{font-size:10px;font-weight:500;padding:2px 9px;border-radius:4px}
+.hb-d{background:#EEEDFE;color:#3C3489}
+.hb-c{background:#E1F5EE;color:#0F6E56}
+
+/* Tabs */
+.tab-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{padding:6px 15px;font-size:12px;font-weight:500;border:0.5px solid var(--border2);border-radius:var(--r);cursor:pointer;color:var(--text2);background:var(--bg);transition:all .15s;user-select:none}
+.tab:hover{background:var(--bg3)}
+.tab.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+.panel{display:none}.panel.on{display:block}
+
+/* Sub-tabs for distributions */
+.sub-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.sub{padding:5px 12px;font-size:11px;font-weight:500;border:0.5px solid var(--border);border-radius:var(--r);cursor:pointer;color:var(--text2);background:var(--bg2);transition:all .15s;user-select:none}
+.sub:hover{background:var(--bg3)}
+.sub.on{border-color:var(--border2);background:var(--bg);color:var(--text)}
+
+.dpanel{display:none}.dpanel.on{display:block}
+
+/* Cards */
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:14px 18px;margin-bottom:12px}
+.card h3{font-size:14px;font-weight:500;margin-bottom:10px;color:var(--text)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
+
+/* Property rows */
+.prop{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:0.5px solid var(--border);padding:5px 0;font-size:12px;gap:8px}
+.prop:last-child{border:none;padding-bottom:0}
+.lbl{color:var(--text2);white-space:nowrap;flex-shrink:0}
+.val{color:var(--text);font-weight:500;text-align:right}
+
+/* Formula box */
+.fbox{background:var(--bg3);border-left:2.5px solid var(--purple);border-radius:0 var(--r) var(--r) 0;padding:10px 14px;font-size:12px;line-height:2;margin-top:10px;color:var(--text)}
+.fbox.green{border-left-color:var(--teal)}
+.fbox.amber{border-left-color:var(--amber)}
+.fbox.blue{border-left-color:var(--blue)}
+.fbox.pink{border-left-color:var(--pink)}
+.fbox.coral{border-left-color:var(--coral)}
+.fbox.red{border-left-color:var(--red)}
+
+/* Tags */
+.tag{display:inline-block;font-size:10px;font-weight:500;padding:1px 7px;border-radius:3px;margin-right:3px}
+.t-d{background:#EEEDFE;color:#3C3489}
+.t-c{background:#E1F5EE;color:#0F6E56}
+.t-a{background:#FAEEDA;color:#854F0B}
+.t-p{background:#FBEAF0;color:#993556}
+.t-b{background:#E6F1FB;color:#185FA5}
+.t-r{background:#FCEBEB;color:#A32D2D}
+.t-g{background:#F1EFE8;color:#5F5E5A}
+
+/* Chart */
+.chart-wrap{position:relative;width:100%;height:220px;margin-bottom:4px}
+.chart-wrap.tall{height:260px}
+
+/* Note */
+.note{font-size:11.5px;color:var(--text2);margin-top:8px;line-height:1.55}
+
+/* Controls */
+.ctrl-row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ctrl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2)}
+.ctrl input[type=range]{width:100px;accent-color:var(--purple)}
+.ctrl .vo{min-width:36px;font-weight:500;color:var(--text);text-align:left}
+
+/* Section label */
+.sl{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin:14px 0 6px}
+
+/* Comparison table */
+.ctbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.ctbl th{font-weight:500;color:var(--text2);font-size:11px;text-align:left;padding:6px 10px;border-bottom:0.5px solid var(--border2);background:var(--bg3)}
+.ctbl td{padding:6px 10px;border-bottom:0.5px solid var(--border);vertical-align:top;color:var(--text)}
+.ctbl tr:last-child td{border:none}
+.ctbl tr:hover td{background:var(--bg3)}
+.ctbl td:first-child{font-weight:500;white-space:nowrap}
+
+footer{text-align:center;font-size:11px;color:var(--text3);margin-top:24px;padding-bottom:8px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hdr">
+  <h1>Probability Distributions — Complete Reference</h1>
+  <p>Interactive reference covering discrete and continuous distributions. Each includes PMF/PDF, support, mean, variance, MGF, and an interactive graph with adjustable parameters.</p>
+  <div class="hdr-badges">
+    <span class="hb hb-d">Discrete</span>
+    <span class="hb hb-c">Continuous</span>
+    <span class="hb" style="background:#FAEEDA;color:#854F0B">Comparison tables</span>
+  </div>
+</div>
+
+<div class="tab-row">
+  <div class="tab on" onclick="showMain('disc',this)">Discrete Distributions</div>
+  <div class="tab" onclick="showMain('cont',this)">Continuous Distributions</div>
+  <div class="tab" onclick="showMain('cmp',this)">Quick Comparison</div>
+</div>
+
+<!-- ========== DISCRETE ========== -->
+<div id="disc" class="panel on">
+  <div class="sub-row">
+    <div class="sub on" onclick="showSub('disc','bern',this)">Bernoulli</div>
+    <div class="sub" onclick="showSub('disc','binom',this)">Binomial</div>
+    <div class="sub" onclick="showSub('disc','geom',this)">Geometric</div>
+    <div class="sub" onclick="showSub('disc','negbin',this)">Negative Binomial</div>
+    <div class="sub" onclick="showSub('disc','pois',this)">Poisson</div>
+    <div class="sub" onclick="showSub('disc','hyper',this)">Hypergeometric</div>
+    <div class="sub" onclick="showSub('disc','dunif',this)">Discrete Uniform</div>
+  </div>
+
+  <!-- Bernoulli -->
+  <div id="disc-bern" class="dpanel on">
+    <div class="card">
+      <p class="sl">Adjust p</p>
+      <div class="ctrl-row">
+        <div class="ctrl">p <input type="range" id="bern-p" min="0.05" max="0.95" step="0.05" value="0.5" oninput="drawBern()"> <span class="vo" id="bern-p-out">0.50</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-bern" role="img" aria-label="Bernoulli PMF bar chart"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-d">Discrete</span> Bernoulli(p)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">{0, 1}</span></div>
+        <div class="prop"><span class="lbl">PMF</span><span class="val">P(X=x) = pˣ(1−p)^(1−x)</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">p</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">p(1−p)</span></div>
+        <div class="prop"><span class="lbl">MGF M(t)</span><span class="val">(1−p) + pe^t</span></div>
+        <div class="prop"><span class="lbl">PGF G(z)</span><span class="val">(1−p) + pz</span></div>
+        <div class="fbox">Special case: Binomial(n=1, p)<br>Max variance at p=0.5 → Var = 0.25<br>Skewness = (1−2p)/√(p(1−p))</div>
+      </div>
+      <div class="card">
+        <h3>Key properties</h3>
+        <div class="prop"><span class="lbl">Models</span><span class="val">Single trial, success/failure</span></div>
+        <div class="prop"><span class="lbl">p → 0</span><span class="val">Almost always 0</span></div>
+        <div class="prop"><span class="lbl">p → 1</span><span class="val">Almost always 1</span></div>
+        <div class="prop"><span class="lbl">p = 0.5</span><span class="val">Maximum uncertainty</span></div>
+        <div class="prop"><span class="lbl">Sum of n</span><span class="val">→ Binomial(n, p)</span></div>
+        <p class="note">Foundation of the Binomial. Bernoulli trials are the building blocks — each iid Bernoulli(p) trial contributes to Binomial(n,p).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Binomial -->
+  <div id="disc-binom" class="dpanel">
+    <div class="card">
+      <p class="sl">Adjust n and p</p>
+      <div class="ctrl-row">
+        <div class="ctrl">n <input type="range" id="bin-n" min="1" max="30" step="1" value="10" oninput="drawBinom()"> <span class="vo" id="bin-n-out">10</span></div>
+        <div class="ctrl">p <input type="range" id="bin-p" min="0.05" max="0.95" step="0.05" value="0.4" oninput="drawBinom()"> <span class="vo" id="bin-p-out">0.40</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-binom" role="img" aria-label="Binomial PMF bar chart"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-d">Discrete</span> Binomial(n, p)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">{0, 1, …, n}</span></div>
+        <div class="prop"><span class="lbl">PMF</span><span class="val">C(n,x) pˣ (1−p)^(n−x)</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">np</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">np(1−p)</span></div>
+        <div class="prop"><span class="lbl">MGF M(t)</span><span class="val">(1−p + pe^t)ⁿ</span></div>
+        <div class="prop"><span class="lbl">PGF G(z)</span><span class="val">(1−p + pz)ⁿ</span></div>
+        <div class="fbox green">Conjugate prior: Beta(α,β)<br>Posterior: Beta(α+Σxᵢ, β+n−Σxᵢ)<br>Canonical GLM link: logit η=log(π/(1−π))</div>
+      </div>
+      <div class="card">
+        <h3>Shape behaviour</h3>
+        <div class="prop"><span class="lbl">p = 0.5</span><span class="val">Symmetric bell shape</span></div>
+        <div class="prop"><span class="lbl">p &lt; 0.5</span><span class="val">Right-skewed</span></div>
+        <div class="prop"><span class="lbl">p &gt; 0.5</span><span class="val">Left-skewed</span></div>
+        <div class="prop"><span class="lbl">n large</span><span class="val">→ Normal(np, np(1−p))</span></div>
+        <div class="prop"><span class="lbl">n→∞, p→0, np=λ</span><span class="val">→ Poisson(λ)</span></div>
+        <p class="note">Sum of iid Bernoulli(p) trials. As n grows, the histogram looks increasingly bell-shaped by the CLT.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Geometric -->
+  <div id="disc-geom" class="dpanel">
+    <div class="card">
+      <p class="sl">Adjust p</p>
+      <div class="ctrl-row">
+        <div class="ctrl">p <input type="range" id="geom-p" min="0.05" max="0.95" step="0.05" value="0.3" oninput="drawGeom()"> <span class="vo" id="geom-p-out">0.30</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-geom" role="img" aria-label="Geometric PMF bar chart"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-d">Discrete</span> Geometric(p)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">{1, 2, 3, …} (trials to 1st success)</span></div>
+        <div class="prop"><span class="lbl">PMF</span><span class="val">P(X=x) = (1−p)^(x−1) p</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">1/p</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">(1−p)/p²</span></div>
+        <div class="prop"><span class="lbl">MGF M(t)</span><span class="val">pe^t / (1−(1−p)e^t), t&lt;−log(1−p)</span></div>
+        <div class="fbox amber">Memoryless property:<br>P(X&gt;m+n | X&gt;m) = P(X&gt;n)<br>Only discrete memoryless distribution</div>
+      </div>
+      <div class="card">
+        <h3>Key properties</h3>
+        <div class="prop"><span class="lbl">Models</span><span class="val">Waiting time for 1st success</span></div>
+        <div class="prop"><span class="lbl">Small p</span><span class="val">Long wait — heavy right tail</span></div>
+        <div class="prop"><span class="lbl">Large p</span><span class="val">Short wait — steep drop</span></div>
+        <div class="prop"><span class="lbl">Memoryless</span><span class="val">Past failures don't matter</span></div>
+        <div class="prop"><span class="lbl">Discrete analog of</span><span class="val">Exponential distribution</span></div>
+        <p class="note">Always decreasing — never bell-shaped. The memoryless property is the defining characteristic, analogous to the Exponential for continuous distributions.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Negative Binomial -->
+  <div id="disc-negbin" class="dpanel">
+    <div class="card">
+      <p class="sl">Adjust r (target successes) and p</p>
+      <div class="ctrl-row">
+        <div class="ctrl">r <input type="range" id="nb-r" min="1" max="15" step="1" value="5" oninput="drawNegBin()"> <span class="vo" id="nb-r-out">5</span></div>
+        <div class="ctrl">p <input type="range" id="nb-p" min="0.1" max="0.9" step="0.05" value="0.4" oninput="drawNegBin()"> <span class="vo" id="nb-p-out">0.40</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-negbin" role="img" aria-label="Negative Binomial PMF bar chart"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-d">Discrete</span> NegBin(r, p)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">{r, r+1, …} (trials for r successes)</span></div>
+        <div class="prop"><span class="lbl">PMF</span><span class="val">C(x−1,r−1) pʳ(1−p)^(x−r)</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">r/p</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">r(1−p)/p²</span></div>
+        <div class="prop"><span class="lbl">MGF M(t)</span><span class="val">[pe^t/(1−(1−p)e^t)]ʳ</span></div>
+        <div class="fbox blue">r = 1 → Geometric(p)<br>Overdispersion model: Var &gt; Mean<br>Used when Poisson underfits count data</div>
+      </div>
+      <div class="card">
+        <h3>Key properties</h3>
+        <div class="prop"><span class="lbl">Models</span><span class="val">Trials needed for r successes</span></div>
+        <div class="prop"><span class="lbl">Variance vs mean</span><span class="val">Var = Mean + Mean²/r</span></div>
+        <div class="prop"><span class="lbl">Overdispersed</span><span class="val">Var &gt; Mean always</span></div>
+        <div class="prop"><span class="lbl">r → ∞</span><span class="val">→ Normal distribution</span></div>
+        <div class="prop"><span class="lbl">r = 1</span><span class="val">= Geometric(p)</span></div>
+        <p class="note">Generalisation of Geometric. When count data shows Var &gt; Mean (overdispersion), Negative Binomial is used over Poisson.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Poisson -->
+  <div id="disc-pois" class="dpanel">
+    <div class="card">
+      <p class="sl">Adjust λ (rate)</p>
+      <div class="ctrl-row">
+        <div class="ctrl">λ <input type="range" id="pois-l" min="0.5" max="15" step="0.5" value="4" oninput="drawPois()"> <span class="vo" id="pois-l-out">4.0</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-pois" role="img" aria-label="Poisson PMF bar chart"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-d">Discrete</span> Poisson(λ)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">{0, 1, 2, …}</span></div>
+        <div class="prop"><span class="lbl">PMF</span><span class="val">P(X=x) = e^(−λ) λˣ / x!</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">λ</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">λ &nbsp;(mean = variance)</span></div>
+        <div class="prop"><span class="lbl">MGF M(t)</span><span class="val">exp{λ(e^t − 1)}</span></div>
+        <div class="prop"><span class="lbl">PGF G(z)</span><span class="val">exp{λ(z − 1)}</span></div>
+        <div class="fbox green">Conjugate prior: Gamma(α, β)<br>Posterior: Gamma(α+Σxᵢ, β+n)<br>Canonical GLM link: log &nbsp;η = log μ</div>
+      </div>
+      <div class="card">
+        <h3>Shape and properties</h3>
+        <div class="prop"><span class="lbl">Small λ</span><span class="val">Right-skewed, mass near 0</span></div>
+        <div class="prop"><span class="lbl">Large λ</span><span class="val">→ Normal(λ, λ) by CLT</span></div>
+        <div class="prop"><span class="lbl">Sum of independent</span><span class="val">Poisson(λ₁)+Poisson(λ₂) = Poisson(λ₁+λ₂)</span></div>
+        <div class="prop"><span class="lbl">Equidispersion</span><span class="val">Mean = Variance = λ exactly</span></div>
+        <div class="prop"><span class="lbl">Models</span><span class="val">Counts per unit time/area</span></div>
+        <p class="note">Move slider — notice how the distribution becomes more symmetric and bell-shaped as λ increases. Mean = Variance is the key diagnostic for Poisson data.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hypergeometric -->
+  <div id="disc-hyper" class="dpanel">
+    <div class="card">
+      <p class="sl">Adjust N (population), K (successes in pop.), n (draws)</p>
+      <div class="ctrl-row">
+        <div class="ctrl">N <input type="range" id="hy-N" min="10" max="50" step="5" value="20" oninput="drawHyper()"> <span class="vo" id="hy-N-out">20</span></div>
+        <div class="ctrl">K <input type="range" id="hy-K" min="2" max="15" step="1" value="8" oninput="drawHyper()"> <span class="vo" id="hy-K-out">8</span></div>
+        <div class="ctrl">n <input type="range" id="hy-n" min="2" max="15" step="1" value="5" oninput="drawHyper()"> <span class="vo" id="hy-n-out">5</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-hyper" role="img" aria-label="Hypergeometric PMF bar chart"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-d">Discrete</span> Hypergeometric(N, K, n)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">{max(0,n+K−N), …, min(n,K)}</span></div>
+        <div class="prop"><span class="lbl">PMF</span><span class="val">C(K,x)C(N−K,n−x)/C(N,n)</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">nK/N</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">nK(N−K)(N−n)/[N²(N−1)]</span></div>
+        <div class="prop"><span class="lbl">MGF</span><span class="val">No closed form</span></div>
+        <div class="fbox amber">NOT exponential family (support depends on parameters)<br>N large → Binomial(n, K/N)<br>Sampling WITHOUT replacement</div>
+      </div>
+      <div class="card">
+        <h3>Key properties</h3>
+        <div class="prop"><span class="lbl">Models</span><span class="val">Draws without replacement</span></div>
+        <div class="prop"><span class="lbl">vs Binomial</span><span class="val">Binomial: with replacement</span></div>
+        <div class="prop"><span class="lbl">Finite population</span><span class="val">Correction factor (N−n)/(N−1)</span></div>
+        <div class="prop"><span class="lbl">Var vs Binomial</span><span class="val">Var &lt; Binomial variance</span></div>
+        <p class="note">Key distinction: sampling without replacement. Not in exponential family because the support {max(0,n+K−N),…,min(n,K)} depends on the parameters N, K, n.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discrete Uniform -->
+  <div id="disc-dunif" class="dpanel">
+    <div class="card">
+      <p class="sl">Adjust range a to b</p>
+      <div class="ctrl-row">
+        <div class="ctrl">a <input type="range" id="du-a" min="1" max="5" step="1" value="1" oninput="drawDUnif()"> <span class="vo" id="du-a-out">1</span></div>
+        <div class="ctrl">b <input type="range" id="du-b" min="5" max="20" step="1" value="6" oninput="drawDUnif()"> <span class="vo" id="du-b-out">6</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-dunif" role="img" aria-label="Discrete Uniform PMF bar chart"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-d">Discrete</span> Uniform(a, b)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">{a, a+1, …, b}</span></div>
+        <div class="prop"><span class="lbl">PMF</span><span class="val">P(X=x) = 1/(b−a+1)</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">(a+b)/2</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">(b−a+1)² − 1) / 12</span></div>
+        <div class="prop"><span class="lbl">MGF M(t)</span><span class="val">[e^(at)(e^((n)t)−1)] / [n(e^t−1)]</span></div>
+        <div class="fbox blue">n = b−a+1 = number of values<br>Simplest discrete distribution<br>Basis of fair dice, random integers</div>
+      </div>
+      <div class="card">
+        <h3>Key properties</h3>
+        <div class="prop"><span class="lbl">Models</span><span class="val">Equal probability for each value</span></div>
+        <div class="prop"><span class="lbl">Die roll</span><span class="val">Uniform(1,6): Mean=3.5, Var=35/12</span></div>
+        <div class="prop"><span class="lbl">Shape</span><span class="val">Always flat — equal bars</span></div>
+        <div class="prop"><span class="lbl">Skewness</span><span class="val">0 — always symmetric</span></div>
+        <p class="note">Every value equally likely. Symmetric by definition. The continuous Uniform is the same idea extended to an interval.</p>
+      </div>
+    </div>
+  </div>
+</div><!-- end disc panel -->
+
+<!-- ========== CONTINUOUS ========== -->
+<div id="cont" class="panel">
+  <div class="sub-row">
+    <div class="sub on" onclick="showSub('cont','norm',this)">Normal</div>
+    <div class="sub" onclick="showSub('cont','exp2',this)">Exponential</div>
+    <div class="sub" onclick="showSub('cont','gamma2',this)">Gamma</div>
+    <div class="sub" onclick="showSub('cont','beta2',this)">Beta</div>
+    <div class="sub" onclick="showSub('cont','unif2',this)">Uniform</div>
+    <div class="sub" onclick="showSub('cont','chisq',this)">Chi-Squared</div>
+    <div class="sub" onclick="showSub('cont','tdist',this)">Student-t</div>
+    <div class="sub" onclick="showSub('cont','lnorm',this)">Log-Normal</div>
+    <div class="sub" onclick="showSub('cont','weib',this)">Weibull</div>
+    <div class="sub" onclick="showSub('cont','cauchy2',this)">Cauchy</div>
+  </div>
+
+  <!-- Normal -->
+  <div id="cont-norm" class="dpanel on">
+    <div class="card">
+      <p class="sl">Adjust μ and σ</p>
+      <div class="ctrl-row">
+        <div class="ctrl">μ <input type="range" id="n2-mu" min="-3" max="3" step="0.5" value="0" oninput="drawNorm2()"> <span class="vo" id="n2-mu-out">0.0</span></div>
+        <div class="ctrl">σ <input type="range" id="n2-sig" min="0.5" max="3" step="0.5" value="1" oninput="drawNorm2()"> <span class="vo" id="n2-sig-out">1.0</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-norm2" role="img" aria-label="Normal distribution PDF"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-c">Continuous</span> Normal(μ, σ²)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">ℝ &nbsp;(−∞, ∞)</span></div>
+        <div class="prop"><span class="lbl">PDF</span><span class="val">(2πσ²)^(−½) exp{−(x−μ)²/2σ²}</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">μ</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">σ²</span></div>
+        <div class="prop"><span class="lbl">MGF M(t)</span><span class="val">exp{μt + σ²t²/2}</span></div>
+        <div class="prop"><span class="lbl">Skewness</span><span class="val">0</span></div>
+        <div class="prop"><span class="lbl">Kurtosis</span><span class="val">0 (excess)</span></div>
+        <div class="fbox">GLM: canonical link = identity, η = μ<br>V(μ) = 1 (constant variance)<br>Conjugate prior for μ (σ² known): Normal<br>Sum of iid: N(nμ, nσ²)</div>
+      </div>
+      <div class="card">
+        <h3>Important rules</h3>
+        <div class="prop"><span class="lbl">68-95-99.7 rule</span><span class="val">μ±σ, μ±2σ, μ±3σ</span></div>
+        <div class="prop"><span class="lbl">Standardise</span><span class="val">Z = (X−μ)/σ ~ N(0,1)</span></div>
+        <div class="prop"><span class="lbl">Linear combo</span><span class="val">aX+b ~ N(aμ+b, a²σ²)</span></div>
+        <div class="prop"><span class="lbl">CLT limit</span><span class="val">X̄ → N(μ, σ²/n)</span></div>
+        <div class="prop"><span class="lbl">Tails</span><span class="val">Light — e^(−x²) decay</span></div>
+        <p class="note">The most important distribution in statistics. Fully determined by two parameters. Symmetric so mean = median = mode = μ.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exponential -->
+  <div id="cont-exp2" class="dpanel">
+    <div class="card">
+      <p class="sl">Adjust rate λ</p>
+      <div class="ctrl-row">
+        <div class="ctrl">λ <input type="range" id="e2-lam" min="0.2" max="3" step="0.1" value="1" oninput="drawExp2()"> <span class="vo" id="e2-lam-out">1.0</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-exp2" role="img" aria-label="Exponential distribution PDF"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-c">Continuous</span> Exponential(λ)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">(0, ∞)</span></div>
+        <div class="prop"><span class="lbl">PDF</span><span class="val">f(x) = λ e^(−λx)</span></div>
+        <div class="prop"><span class="lbl">CDF</span><span class="val">F(x) = 1 − e^(−λx)</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">1/λ</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">1/λ²</span></div>
+        <div class="prop"><span class="lbl">MGF M(t)</span><span class="val">λ/(λ−t), &nbsp;t &lt; λ</span></div>
+        <div class="prop"><span class="lbl">Median</span><span class="val">log(2)/λ</span></div>
+        <div class="fbox green">Memoryless: P(X&gt;s+t|X&gt;s) = P(X&gt;t)<br>Only continuous memoryless distribution<br>Conjugate prior for λ: Gamma(α,β)<br>Posterior: Gamma(α+n, β+Σxᵢ)<br>Simulate: x = −log(U)/λ, U~Unif(0,1)</div>
+      </div>
+      <div class="card">
+        <h3>Key properties</h3>
+        <div class="prop"><span class="lbl">Shape</span><span class="val">Always strictly decreasing from λ at 0</span></div>
+        <div class="prop"><span class="lbl">Large λ</span><span class="val">Steep drop, mean 1/λ near 0</span></div>
+        <div class="prop"><span class="lbl">Small λ</span><span class="val">Gentle slope, long right tail</span></div>
+        <div class="prop"><span class="lbl">Special case of</span><span class="val">Gamma(α=1, β=λ)</span></div>
+        <div class="prop"><span class="lbl">Discrete analog</span><span class="val">Geometric distribution</span></div>
+        <div class="prop"><span class="lbl">EM Algorithm</span><span class="val">Example 3.5.1 — censored data</span></div>
+        <p class="note">No bell shape — ever. Starts at its maximum (λ) at x=0 and strictly decreases. Mean = 1/λ is always to the right of the mode (0).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gamma -->
+  <div id="cont-gamma2" class="dpanel">
+    <div class="card">
+      <p class="sl">Adjust shape α and rate β</p>
+      <div class="ctrl-row">
+        <div class="ctrl">α (shape) <input type="range" id="g2-a" min="0.5" max="10" step="0.5" value="3" oninput="drawGamma2()"> <span class="vo" id="g2-a-out">3.0</span></div>
+        <div class="ctrl">β (rate) <input type="range" id="g2-b" min="0.5" max="3" step="0.5" value="1" oninput="drawGamma2()"> <span class="vo" id="g2-b-out">1.0</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-gamma2" role="img" aria-label="Gamma distribution PDF"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-c">Continuous</span> Gamma(α, β)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">(0, ∞)</span></div>
+        <div class="prop"><span class="lbl">PDF</span><span class="val">β^α/Γ(α) · x^(α−1) e^(−βx)</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">α/β</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">α/β²</span></div>
+        <div class="prop"><span class="lbl">Mode</span><span class="val">(α−1)/β &nbsp;for α≥1</span></div>
+        <div class="prop"><span class="lbl">MGF M(t)</span><span class="val">(β/(β−t))^α, &nbsp;t &lt; β</span></div>
+        <div class="fbox amber">α=1 → Exponential(β)<br>α=k/2, β=1/2 → Chi-squared(k)<br>GLM: canonical link = 1/μ, V(μ)=μ²<br>Sum of iid Gamma(αᵢ,β): Gamma(Σαᵢ, β)</div>
+      </div>
+      <div class="card">
+        <h3>Shape behaviour (use sliders)</h3>
+        <div class="prop"><span class="lbl">α = 1</span><span class="val">= Exponential — strictly decreasing</span></div>
+        <div class="prop"><span class="lbl">α &lt; 1</span><span class="val">Decreasing, pole at 0</span></div>
+        <div class="prop"><span class="lbl">α = 2–4</span><span class="val">Right-skewed with clear peak</span></div>
+        <div class="prop"><span class="lbl">α large</span><span class="val">Approaches Normal bell shape</span></div>
+        <div class="prop"><span class="lbl">β increases</span><span class="val">Distribution tightens toward 0</span></div>
+        <p class="note">Most important continuous distribution after Normal. The conjugate prior for Poisson rate, Exponential rate, Normal precision. Extremely flexible shape controlled entirely by α.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Beta -->
+  <div id="cont-beta2" class="dpanel">
+    <div class="card">
+      <p class="sl">Adjust shape parameters α and β</p>
+      <div class="ctrl-row">
+        <div class="ctrl">α <input type="range" id="b2-a" min="0.5" max="8" step="0.5" value="3" oninput="drawBeta2()"> <span class="vo" id="b2-a-out">3.0</span></div>
+        <div class="ctrl">β <input type="range" id="b2-b" min="0.5" max="8" step="0.5" value="3" oninput="drawBeta2()"> <span class="vo" id="b2-b-out">3.0</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-beta2" role="img" aria-label="Beta distribution PDF on 0 to 1"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-c">Continuous</span> Beta(α, β)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">(0, 1)</span></div>
+        <div class="prop"><span class="lbl">PDF</span><span class="val">x^(α−1)(1−x)^(β−1) / B(α,β)</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">α/(α+β)</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">αβ/[(α+β)²(α+β+1)]</span></div>
+        <div class="prop"><span class="lbl">Mode</span><span class="val">(α−1)/(α+β−2) &nbsp;for α,β&gt;1</span></div>
+        <div class="prop"><span class="lbl">MGF M(t)</span><span class="val">₁F₁(α; α+β; t) (hypergeometric)</span></div>
+        <div class="fbox pink">α=β=1 → Uniform(0,1)<br>Conjugate prior for Binomial p<br>Posterior: Beta(α+Σxᵢ, β+n−Σxᵢ)<br>B(α,β) = Γ(α)Γ(β)/Γ(α+β)</div>
+      </div>
+      <div class="card">
+        <h3>Shape key (use sliders)</h3>
+        <div class="prop"><span class="lbl">α&lt;1, β&lt;1</span><span class="val">U-shape — mass at 0 and 1</span></div>
+        <div class="prop"><span class="lbl">α=β=1</span><span class="val">Uniform — flat</span></div>
+        <div class="prop"><span class="lbl">α=β &gt; 1</span><span class="val">Symmetric bell at 0.5</span></div>
+        <div class="prop"><span class="lbl">α &gt; β</span><span class="val">Skewed right toward 1</span></div>
+        <div class="prop"><span class="lbl">α &lt; β</span><span class="val">Skewed left toward 0</span></div>
+        <div class="prop"><span class="lbl">Large α,β</span><span class="val">Concentrates near α/(α+β)</span></div>
+        <p class="note">The only distribution defined on (0,1). Extremely flexible — can take U-shapes, J-shapes, and bell shapes. Essential for modelling probabilities and proportions.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Uniform -->
+  <div id="cont-unif2" class="dpanel">
+    <div class="card">
+      <div class="chart-wrap"><canvas id="c-unif2" role="img" aria-label="Uniform distribution PDF showing flat constant density"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-c">Continuous</span> Uniform(a, b)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">(a, b)</span></div>
+        <div class="prop"><span class="lbl">PDF</span><span class="val">f(x) = 1/(b−a)</span></div>
+        <div class="prop"><span class="lbl">CDF</span><span class="val">F(x) = (x−a)/(b−a)</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">(a+b)/2</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">(b−a)²/12</span></div>
+        <div class="prop"><span class="lbl">MGF M(t)</span><span class="val">(e^(bt)−e^(at)) / [t(b−a)]</span></div>
+        <div class="fbox blue">Special case: Beta(1,1) on (0,1)<br>Foundation of simulation: U~Unif(0,1)<br>Inversion: X = F⁻¹(U) for any dist.<br>Noninformative prior for bounded θ</div>
+      </div>
+      <div class="card">
+        <h3>Key properties</h3>
+        <div class="prop"><span class="lbl">Shape</span><span class="val">Always flat — constant density</span></div>
+        <div class="prop"><span class="lbl">Symmetric</span><span class="val">Mean = median = (a+b)/2</span></div>
+        <div class="prop"><span class="lbl">Skewness</span><span class="val">0</span></div>
+        <div class="prop"><span class="lbl">Role in simulation</span><span class="val">Every RNG starts from Unif(0,1)</span></div>
+        <div class="prop"><span class="lbl">Inversion formula</span><span class="val">X = a + (b−a)U</span></div>
+        <p class="note">The simplest continuous distribution. Crucial role as the source of all simulation — every random sample from any distribution is ultimately a transformation of Uniform(0,1).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chi-squared -->
+  <div id="cont-chisq" class="dpanel">
+    <div class="card">
+      <p class="sl">Adjust degrees of freedom k</p>
+      <div class="ctrl-row">
+        <div class="ctrl">k (df) <input type="range" id="cs-k" min="1" max="20" step="1" value="5" oninput="drawChiSq()"> <span class="vo" id="cs-k-out">5</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-chisq" role="img" aria-label="Chi-squared distribution PDF"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-c">Continuous</span> Chi-Squared(k)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">(0, ∞)</span></div>
+        <div class="prop"><span class="lbl">PDF</span><span class="val">Gamma(k/2, 1/2) density</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">k</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">2k</span></div>
+        <div class="prop"><span class="lbl">Mode</span><span class="val">max(k−2, 0)</span></div>
+        <div class="prop"><span class="lbl">MGF M(t)</span><span class="val">(1−2t)^(−k/2), &nbsp;t &lt; 1/2</span></div>
+        <div class="fbox coral">Special case: Gamma(k/2, 1/2)<br>If Z~N(0,1): Z² ~ χ²(1)<br>Sum: χ²(k₁)+χ²(k₂) = χ²(k₁+k₂)<br>Used in hypothesis testing &amp; CI for σ²</div>
+      </div>
+      <div class="card">
+        <h3>Shape behaviour</h3>
+        <div class="prop"><span class="lbl">k = 1, 2</span><span class="val">Strictly decreasing, pole at 0</span></div>
+        <div class="prop"><span class="lbl">k = 3–6</span><span class="val">Right-skewed with peak</span></div>
+        <div class="prop"><span class="lbl">k large</span><span class="val">→ Normal(k, 2k)</span></div>
+        <div class="prop"><span class="lbl">Skewness</span><span class="val">2√(2/k) — decreases with k</span></div>
+        <div class="prop"><span class="lbl">Kurtosis</span><span class="val">12/k — excess kurtosis</span></div>
+        <p class="note">Sum of k squared standard Normal random variables. The sampling distribution of the variance estimator S² under normality. Move slider to see how it approaches Normal.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student-t -->
+  <div id="cont-tdist" class="dpanel">
+    <div class="card">
+      <p class="sl">Adjust degrees of freedom ν</p>
+      <div class="ctrl-row">
+        <div class="ctrl">ν <input type="range" id="td-nu" min="1" max="30" step="1" value="5" oninput="drawTDist()"> <span class="vo" id="td-nu-out">5</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-tdist" role="img" aria-label="Student-t distribution PDF compared to Normal"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-c">Continuous</span> Student-t(ν)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">ℝ (−∞, ∞)</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">0 &nbsp;(for ν &gt; 1)</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">ν/(ν−2) &nbsp;for ν &gt; 2</span></div>
+        <div class="prop"><span class="lbl">Tails</span><span class="val">∼ x^(−ν−1) — polynomial decay</span></div>
+        <div class="prop"><span class="lbl">ν = 1</span><span class="val">= Cauchy (mean undefined)</span></div>
+        <div class="prop"><span class="lbl">ν → ∞</span><span class="val">→ Normal(0,1)</span></div>
+        <div class="prop"><span class="lbl">MGF</span><span class="val">Does not exist (heavy tails)</span></div>
+        <div class="fbox blue">Z~N(0,1), V~χ²(ν) independent:<br>T = Z/√(V/ν) ~ t(ν)<br>Heavier tails → robust to outliers<br>Used for CI when σ² unknown</div>
+      </div>
+      <div class="card">
+        <h3>Tail heaviness (move slider)</h3>
+        <div class="prop"><span class="lbl">ν = 1</span><span class="val">Cauchy — flattest, no mean</span></div>
+        <div class="prop"><span class="lbl">ν = 2</span><span class="val">Mean exists, variance infinite</span></div>
+        <div class="prop"><span class="lbl">ν = 3–5</span><span class="val">Common robust IS proposal</span></div>
+        <div class="prop"><span class="lbl">ν = 30</span><span class="val">Virtually identical to Normal</span></div>
+        <div class="prop"><span class="lbl">Skewness</span><span class="val">0 (symmetric)</span></div>
+        <p class="note">Symmetric like Normal but with heavier tails. As ν decreases, the tails get heavier — more probability far from centre. Used in importance sampling when f is Normal but you want safer heavier-tailed g.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log-Normal -->
+  <div id="cont-lnorm" class="dpanel">
+    <div class="card">
+      <p class="sl">Adjust μ and σ (parameters of the log)</p>
+      <div class="ctrl-row">
+        <div class="ctrl">μ <input type="range" id="ln-mu" min="-1" max="2" step="0.5" value="0" oninput="drawLNorm()"> <span class="vo" id="ln-mu-out">0.0</span></div>
+        <div class="ctrl">σ <input type="range" id="ln-sig" min="0.3" max="2" step="0.1" value="0.5" oninput="drawLNorm()"> <span class="vo" id="ln-sig-out">0.5</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-lnorm" role="img" aria-label="Log-Normal distribution PDF"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-c">Continuous</span> Log-Normal(μ, σ²)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">(0, ∞)</span></div>
+        <div class="prop"><span class="lbl">PDF</span><span class="val">[xσ√(2π)]⁻¹ exp{−(log x−μ)²/2σ²}</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">exp{μ + σ²/2}</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">(e^(σ²)−1)e^(2μ+σ²)</span></div>
+        <div class="prop"><span class="lbl">Median</span><span class="val">e^μ</span></div>
+        <div class="prop"><span class="lbl">Mode</span><span class="val">e^(μ−σ²)</span></div>
+        <div class="prop"><span class="lbl">MGF</span><span class="val">Does not exist in closed form</span></div>
+        <div class="fbox">If X ~ Log-Normal(μ,σ²) then log(X) ~ N(μ,σ²)<br>Right-skewed — common for income, prices<br>Product of lognormals is lognormal</div>
+      </div>
+      <div class="card">
+        <h3>Key properties</h3>
+        <div class="prop"><span class="lbl">Shape</span><span class="val">Right-skewed, always positive</span></div>
+        <div class="prop"><span class="lbl">Large σ</span><span class="val">Very heavy right tail</span></div>
+        <div class="prop"><span class="lbl">Small σ</span><span class="val">Approaches Normal shape</span></div>
+        <div class="prop"><span class="lbl">Mean &gt; Median &gt; Mode</span><span class="val">Always (right-skewed)</span></div>
+        <div class="prop"><span class="lbl">Common in</span><span class="val">Finance, incomes, survival times</span></div>
+        <p class="note">If log(X) is Normal, then X is Log-Normal. Heavy right tail makes mean &gt; median &gt; mode. Increase σ with the slider to see the tail get much heavier.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weibull -->
+  <div id="cont-weib" class="dpanel">
+    <div class="card">
+      <p class="sl">Adjust shape k and scale λ</p>
+      <div class="ctrl-row">
+        <div class="ctrl">k (shape) <input type="range" id="wb-k" min="0.5" max="5" step="0.5" value="2" oninput="drawWeib()"> <span class="vo" id="wb-k-out">2.0</span></div>
+        <div class="ctrl">λ (scale) <input type="range" id="wb-l" min="0.5" max="3" step="0.5" value="1" oninput="drawWeib()"> <span class="vo" id="wb-l-out">1.0</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="c-weib" role="img" aria-label="Weibull distribution PDF"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-c">Continuous</span> Weibull(k, λ)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">(0, ∞)</span></div>
+        <div class="prop"><span class="lbl">PDF</span><span class="val">(k/λ)(x/λ)^(k−1) e^(−(x/λ)^k)</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">λ Γ(1+1/k)</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">λ²[Γ(1+2/k) − (Γ(1+1/k))²]</span></div>
+        <div class="prop"><span class="lbl">Median</span><span class="val">λ(log 2)^(1/k)</span></div>
+        <div class="prop"><span class="lbl">MGF</span><span class="val">No closed form for general k</span></div>
+        <div class="fbox coral">k=1 → Exponential(1/λ)<br>k=2 → Rayleigh distribution<br>k large → approaches Normal shape<br>Hazard: h(t) = (k/λ)(t/λ)^(k−1)</div>
+      </div>
+      <div class="card">
+        <h3>Shape behaviour (use sliders)</h3>
+        <div class="prop"><span class="lbl">k &lt; 1</span><span class="val">Decreasing hazard — infant mortality</span></div>
+        <div class="prop"><span class="lbl">k = 1</span><span class="val">Constant hazard = Exponential</span></div>
+        <div class="prop"><span class="lbl">k &gt; 1</span><span class="val">Increasing hazard — wear-out</span></div>
+        <div class="prop"><span class="lbl">k = 3.6</span><span class="val">Closely approximates Normal</span></div>
+        <div class="prop"><span class="lbl">λ</span><span class="val">Scale — stretches/shrinks x-axis</span></div>
+        <p class="note">Extremely flexible survival distribution. The shape parameter k controls the hazard rate behaviour. Very widely used in reliability engineering and survival analysis.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cauchy -->
+  <div id="cont-cauchy2" class="dpanel">
+    <div class="card">
+      <div class="chart-wrap"><canvas id="c-cauchy2" role="img" aria-label="Cauchy vs Normal PDF comparison"></canvas></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag t-r">Heavy-tailed</span> Cauchy(x₀, γ)</h3>
+        <div class="prop"><span class="lbl">Support</span><span class="val">ℝ (−∞, ∞)</span></div>
+        <div class="prop"><span class="lbl">PDF</span><span class="val">1/[πγ(1+((x−x₀)/γ)²)]</span></div>
+        <div class="prop"><span class="lbl">Mean E(X)</span><span class="val">Undefined — does not exist</span></div>
+        <div class="prop"><span class="lbl">Variance Var(X)</span><span class="val">Undefined — infinite</span></div>
+        <div class="prop"><span class="lbl">Median</span><span class="val">x₀ (location parameter)</span></div>
+        <div class="prop"><span class="lbl">MGF M(t)</span><span class="val">Does not exist</span></div>
+        <div class="prop"><span class="lbl">Tail decay</span><span class="val">∼ 1/x² (polynomial, very slow)</span></div>
+        <div class="fbox red">t(ν=1) = Cauchy<br>LLN does NOT apply to Cauchy<br>Sample mean of Cauchy ~ Cauchy (never converges)<br>IS: use g(x)=2/x² for tail on (a,∞)</div>
+      </div>
+      <div class="card">
+        <h3>Why Cauchy is special</h3>
+        <div class="prop"><span class="lbl">Looks like</span><span class="val">Bell curve — but much wider</span></div>
+        <div class="prop"><span class="lbl">Tails</span><span class="val">So heavy mean and variance blow up</span></div>
+        <div class="prop"><span class="lbl">LLN</span><span class="val">Fails — sample mean doesn't converge</span></div>
+        <div class="prop"><span class="lbl">CLT</span><span class="val">Fails — conditions not met</span></div>
+        <div class="prop"><span class="lbl">IS role</span><span class="val">When f decays like 1/x², use Cauchy g</span></div>
+        <p class="note">The pathological example. Looks like a Normal but the tails are so heavy that the mean does not exist. The sample mean of Cauchy samples is itself Cauchy — it never settles.</p>
+      </div>
+    </div>
+  </div>
+</div><!-- end cont panel -->
+
+<!-- ========== COMPARISON ========== -->
+<div id="cmp" class="panel">
+  <div class="card">
+    <h3>Discrete distributions — summary</h3>
+    <div style="overflow-x:auto">
+    <table class="ctbl">
+      <thead><tr><th>Distribution</th><th>Support</th><th>Mean</th><th>Variance</th><th>MGF M(t)</th><th>Key use</th></tr></thead>
+      <tbody>
+        <tr><td>Bernoulli(p)</td><td>{0,1}</td><td>p</td><td>p(1−p)</td><td>(1−p)+pe^t</td><td>Single trial</td></tr>
+        <tr><td>Binomial(n,p)</td><td>{0,…,n}</td><td>np</td><td>np(1−p)</td><td>(1−p+pe^t)ⁿ</td><td>n trials</td></tr>
+        <tr><td>Geometric(p)</td><td>{1,2,…}</td><td>1/p</td><td>(1−p)/p²</td><td>pe^t/(1−(1−p)e^t)</td><td>Waiting time</td></tr>
+        <tr><td>NegBin(r,p)</td><td>{r,r+1,…}</td><td>r/p</td><td>r(1−p)/p²</td><td>[pe^t/(1−(1−p)e^t)]ʳ</td><td>Overdispersed counts</td></tr>
+        <tr><td>Poisson(λ)</td><td>{0,1,…}</td><td>λ</td><td>λ</td><td>exp{λ(e^t−1)}</td><td>Counts, rate data</td></tr>
+        <tr><td>Hypergeometric</td><td>{0,…,min(n,K)}</td><td>nK/N</td><td>nK(N−K)(N−n)/N²(N−1)</td><td>No closed form</td><td>Without replacement</td></tr>
+        <tr><td>Disc. Uniform(a,b)</td><td>{a,…,b}</td><td>(a+b)/2</td><td>((b−a+1)²−1)/12</td><td>Closed form exists</td><td>Equal probabilities</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card" style="margin-top:0">
+    <h3>Continuous distributions — summary</h3>
+    <div style="overflow-x:auto">
+    <table class="ctbl">
+      <thead><tr><th>Distribution</th><th>Support</th><th>Mean</th><th>Variance</th><th>MGF M(t)</th><th>Key use</th></tr></thead>
+      <tbody>
+        <tr><td>Normal(μ,σ²)</td><td>ℝ</td><td>μ</td><td>σ²</td><td>exp{μt+σ²t²/2}</td><td>Universal limit (CLT)</td></tr>
+        <tr><td>Exponential(λ)</td><td>(0,∞)</td><td>1/λ</td><td>1/λ²</td><td>λ/(λ−t)</td><td>Waiting times</td></tr>
+        <tr><td>Gamma(α,β)</td><td>(0,∞)</td><td>α/β</td><td>α/β²</td><td>(β/(β−t))^α</td><td>Conjugate prior</td></tr>
+        <tr><td>Beta(α,β)</td><td>(0,1)</td><td>α/(α+β)</td><td>αβ/[(α+β)²(α+β+1)]</td><td>Hypergeometric form</td><td>Proportions, priors</td></tr>
+        <tr><td>Uniform(a,b)</td><td>(a,b)</td><td>(a+b)/2</td><td>(b−a)²/12</td><td>(e^bt−e^at)/[t(b−a)]</td><td>Noninformative prior</td></tr>
+        <tr><td>Chi-Squared(k)</td><td>(0,∞)</td><td>k</td><td>2k</td><td>(1−2t)^(−k/2)</td><td>Variance testing</td></tr>
+        <tr><td>Student-t(ν)</td><td>ℝ</td><td>0 (ν&gt;1)</td><td>ν/(ν−2) (ν&gt;2)</td><td>Does not exist</td><td>Robust IS proposal</td></tr>
+        <tr><td>Log-Normal(μ,σ²)</td><td>(0,∞)</td><td>e^(μ+σ²/2)</td><td>(e^σ²−1)e^(2μ+σ²)</td><td>Does not exist</td><td>Skewed positive data</td></tr>
+        <tr><td>Weibull(k,λ)</td><td>(0,∞)</td><td>λΓ(1+1/k)</td><td>Complex form</td><td>No closed form</td><td>Survival/reliability</td></tr>
+        <tr><td>Cauchy(x₀,γ)</td><td>ℝ</td><td>Undefined</td><td>Undefined</td><td>Does not exist</td><td>Heavy-tail IS</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="card" style="margin-top:0">
+    <h3>Relationships between distributions</h3>
+    <div class="grid3">
+      <div class="fbox" style="margin:0">Bernoulli(p) repeated n times → Binomial(n,p)</div>
+      <div class="fbox green" style="margin:0">Geometric(p) repeated r times → NegBin(r,p)</div>
+      <div class="fbox amber" style="margin:0">Binomial(n,p) → Poisson(λ) as n→∞, p→0, np=λ</div>
+      <div class="fbox blue" style="margin:0">Gamma(1,β) = Exponential(β)</div>
+      <div class="fbox pink" style="margin:0">Gamma(k/2, ½) = Chi-Squared(k)</div>
+      <div class="fbox coral" style="margin:0">Student-t(1) = Cauchy(0,1)</div>
+      <div class="fbox" style="margin:0">Beta(1,1) = Uniform(0,1)</div>
+      <div class="fbox green" style="margin:0">Z~N(0,1) ⟹ Z² ~ Chi-Squared(1)</div>
+      <div class="fbox amber" style="margin:0">X~Gamma ⟹ log(X)~Log-Normal (approx)</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- container -->
+
+<footer>Probability Distributions — Complete Reference Guide</footer>
+
+<script>
+const dk = matchMedia('(prefers-color-scheme:dark)').matches;
+const tx = dk ? '#c2c0b6' : '#3d3d3a';
+const gr = dk ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
+const charts = {};
+
+const baseOpts = (xLabel) => ({
+  responsive:true, maintainAspectRatio:false,
+  plugins:{legend:{display:true,labels:{color:tx,boxWidth:11,font:{size:11}}},tooltip:{enabled:false}},
+  elements:{point:{radius:0}},
+  scales:{
+    x:{grid:{color:gr},ticks:{color:tx,font:{size:10}},title:{display:!!xLabel,text:xLabel||'',color:tx,font:{size:11}}},
+    y:{grid:{color:gr},ticks:{color:tx,font:{size:10}},min:0}
+  }
+});
+
+const barOpts = () => ({
+  responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:false},tooltip:{enabled:false}},
+  scales:{x:{grid:{color:gr},ticks:{color:tx,font:{size:10}}},y:{grid:{color:gr},ticks:{color:tx,font:{size:10}},min:0}}
+});
+
+function ls(a,b,n){const r=[];for(let i=0;i<n;i++)r.push(a+(b-a)*i/(n-1));return r;}
+
+function gamF(n){
+  if(n===0.5)return Math.sqrt(Math.PI);
+  if(n===1||n===2)return 1;
+  if(n===1.5)return 0.5*Math.sqrt(Math.PI);
+  if(n>1)return(n-1)*gamF(n-1);
+  return gamF(n+1)/n;
+}
+function betF(a,b){return gamF(a)*gamF(b)/gamF(a+b);}
+function comb(n,k){if(k<0||k>n)return 0;if(k===0||k===n)return 1;let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return r;}
+
+function normPDF(x,m,s){return Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));}
+function tPDF(x,nu){const g1=gamF((nu+1)/2),g2=gamF(nu/2);return g1/(Math.sqrt(nu*Math.PI)*g2)*Math.pow(1+x*x/nu,-(nu+1)/2);}
+function cauchyPDF(x){return 1/(Math.PI*(1+x*x));}
+function expPDF(x,l){return x<0?0:l*Math.exp(-l*x);}
+function gamPDF(x,a,b){if(x<=0)return 0;return Math.pow(b,a)/gamF(a)*Math.pow(x,a-1)*Math.exp(-b*x);}
+function betPDF(x,a,b){if(x<=0||x>=1)return 0;return Math.pow(x,a-1)*Math.pow(1-x,b-1)/betF(a,b);}
+function lnPDF(x,m,s){if(x<=0)return 0;return Math.exp(-0.5*((Math.log(x)-m)/s)**2)/(x*s*Math.sqrt(2*Math.PI));}
+function weibPDF(x,k,l){if(x<=0)return 0;return(k/l)*Math.pow(x/l,k-1)*Math.exp(-Math.pow(x/l,k));}
+function chiPDF(x,k){return gamPDF(x,k/2,0.5);}
+
+function binomPMF(x,n,p){return comb(n,x)*Math.pow(p,x)*Math.pow(1-p,n-x);}
+function poisPMF(x,l){let r=Math.exp(-l);for(let i=1;i<=x;i++)r*=l/i;return r;}
+function geomPMF(x,p){return Math.pow(1-p,x-1)*p;}
+function negbinPMF(x,r,p){return comb(x-1,r-1)*Math.pow(p,r)*Math.pow(1-p,x-r);}
+function hyperPMF(x,N,K,n){const den=comb(N,n);if(den===0)return 0;return comb(K,x)*comb(N-K,n-x)/den;}
+
+function mkLine(id,xs,datasets,xL){
+  const ctx=document.getElementById(id); if(!ctx)return;
+  if(charts[id])charts[id].destroy();
+  charts[id]=new Chart(ctx,{type:'line',data:{labels:xs.map(v=>v.toFixed(v<10?1:0)),datasets},options:baseOpts(xL)});
+}
+function mkBar(id,labels,data,color){
+  const ctx=document.getElementById(id); if(!ctx)return;
+  if(charts[id])charts[id].destroy();
+  charts[id]=new Chart(ctx,{type:'bar',data:{labels,datasets:[{data,backgroundColor:color+'99',borderColor:color,borderWidth:1.5,borderRadius:3}]},options:{...barOpts(),scales:{x:{...barOpts().scales.x},y:{...barOpts().scales.y,min:0}}}});
+}
+
+// Bernoulli
+function drawBern(){
+  const p=parseFloat(document.getElementById('bern-p').value);
+  document.getElementById('bern-p-out').textContent=p.toFixed(2);
+  mkBar('c-bern',['0','1'],[1-p,p],'#7F77DD');
+}
+
+// Binomial
+function drawBinom(){
+  const n=parseInt(document.getElementById('bin-n').value);
+  const p=parseFloat(document.getElementById('bin-p').value);
+  document.getElementById('bin-n-out').textContent=n;
+  document.getElementById('bin-p-out').textContent=p.toFixed(2);
+  const xs=[...Array(n+1).keys()];
+  mkBar('c-binom',xs,xs.map(x=>binomPMF(x,n,p)),'#1D9E75');
+}
+
+// Geometric
+function drawGeom(){
+  const p=parseFloat(document.getElementById('geom-p').value);
+  document.getElementById('geom-p-out').textContent=p.toFixed(2);
+  const max=Math.min(30,Math.ceil(10/p));
+  const xs=[...Array(max).keys()].map(i=>i+1);
+  mkBar('c-geom',xs,xs.map(x=>geomPMF(x,p)),'#EF9F27');
+}
+
+// Negative Binomial
+function drawNegBin(){
+  const r=parseInt(document.getElementById('nb-r').value);
+  const p=parseFloat(document.getElementById('nb-p').value);
+  document.getElementById('nb-r-out').textContent=r;
+  document.getElementById('nb-p-out').textContent=p.toFixed(2);
+  const mean=Math.round(r/p);
+  const xs=[...Array(Math.min(60,mean+20)).keys()].slice(r).map(i=>i+r);
+  mkBar('c-negbin',xs,xs.map(x=>negbinPMF(x,r,p)),'#378ADD');
+}
+
+// Poisson
+function drawPois(){
+  const l=parseFloat(document.getElementById('pois-l').value);
+  document.getElementById('pois-l-out').textContent=l.toFixed(1);
+  const max=Math.max(15,Math.ceil(l+4*Math.sqrt(l)));
+  const xs=[...Array(max+1).keys()];
+  mkBar('c-pois',xs,xs.map(x=>poisPMF(x,l)),'#D4537E');
+}
+
+// Hypergeometric
+function drawHyper(){
+  let N=parseInt(document.getElementById('hy-N').value);
+  let K=parseInt(document.getElementById('hy-K').value);
+  let n=parseInt(document.getElementById('hy-n').value);
+  K=Math.min(K,N-1); n=Math.min(n,N);
+  document.getElementById('hy-N-out').textContent=N;
+  document.getElementById('hy-K-out').textContent=K;
+  document.getElementById('hy-n-out').textContent=n;
+  const lo=Math.max(0,n+K-N), hi=Math.min(n,K);
+  const xs=[...Array(hi-lo+1).keys()].map(i=>i+lo);
+  mkBar('c-hyper',xs,xs.map(x=>hyperPMF(x,N,K,n)),'#D85A30');
+}
+
+// Discrete Uniform
+function drawDUnif(){
+  const a=parseInt(document.getElementById('du-a').value);
+  const b=parseInt(document.getElementById('du-b').value);
+  document.getElementById('du-a-out').textContent=a;
+  document.getElementById('du-b-out').textContent=b;
+  const xs=[...Array(b-a+1).keys()].map(i=>i+a);
+  const prob=1/(b-a+1);
+  mkBar('c-dunif',xs,xs.map(()=>prob),'#888780');
+}
+
+// Normal
+function drawNorm2(){
+  const m=parseFloat(document.getElementById('n2-mu').value);
+  const s=parseFloat(document.getElementById('n2-sig').value);
+  document.getElementById('n2-mu-out').textContent=m.toFixed(1);
+  document.getElementById('n2-sig-out').textContent=s.toFixed(1);
+  const xs=ls(-6,6,150);
+  mkLine('c-norm2',xs,[{label:'N(μ,σ²)',data:xs.map(x=>normPDF(x,m,s)),borderColor:'#7F77DD',borderWidth:2.5,fill:false,tension:.4}]);
+}
+
+// Exponential
+function drawExp2(){
+  const l=parseFloat(document.getElementById('e2-lam').value);
+  document.getElementById('e2-lam-out').textContent=l.toFixed(1);
+  const xs=ls(0,8,120);
+  mkLine('c-exp2',xs,[{label:'Exp(λ)',data:xs.map(x=>expPDF(x,l)),borderColor:'#1D9E75',borderWidth:2.5,fill:false,tension:.3}],'x (x > 0)');
+}
+
+// Gamma
+function drawGamma2(){
+  const a=parseFloat(document.getElementById('g2-a').value);
+  const b=parseFloat(document.getElementById('g2-b').value);
+  document.getElementById('g2-a-out').textContent=a.toFixed(1);
+  document.getElementById('g2-b-out').textContent=b.toFixed(1);
+  const top=Math.max(10,a/b*3);
+  const xs=ls(0.01,top,150);
+  mkLine('c-gamma2',xs,[
+    {label:'Gamma(α,β)',data:xs.map(x=>gamPDF(x,a,b)),borderColor:'#EF9F27',borderWidth:2.5,fill:false,tension:.3},
+    {label:'Exp (α=1)',data:xs.map(x=>gamPDF(x,1,b)),borderColor:'#888780',borderWidth:1.5,fill:false,tension:.3,borderDash:[4,3]}
+  ],'x (x > 0)');
+}
+
+// Beta
+function drawBeta2(){
+  const a=parseFloat(document.getElementById('b2-a').value);
+  const b=parseFloat(document.getElementById('b2-b').value);
+  document.getElementById('b2-a-out').textContent=a.toFixed(1);
+  document.getElementById('b2-b-out').textContent=b.toFixed(1);
+  const xs=ls(0.01,0.99,100);
+  const vals=xs.map(x=>{const v=betPDF(x,a,b);return isFinite(v)?Math.min(v,20):0;});
+  mkLine('c-beta2',xs,[
+    {label:'Beta(α,β)',data:vals,borderColor:'#D4537E',borderWidth:2.5,fill:false,tension:.3},
+    {label:'Uniform (α=β=1)',data:xs.map(()=>1),borderColor:'#888780',borderWidth:1.5,fill:false,tension:.1,borderDash:[4,3]}
+  ],'x ∈ (0,1)');
+}
+
+// Uniform
+(function(){
+  const xs=ls(-0.5,1.5,80);
+  mkLine('c-unif2',xs,[{label:'Uniform(0,1)',data:xs.map(x=>(x>=0&&x<=1)?1:0),borderColor:'#7F77DD',borderWidth:2.5,fill:false,stepped:true}]);
+})();
+
+// Chi-squared
+function drawChiSq(){
+  const k=parseInt(document.getElementById('cs-k').value);
+  document.getElementById('cs-k-out').textContent=k;
+  const top=Math.max(12,k*2.5);
+  const xs=ls(0.01,top,150);
+  mkLine('c-chisq',xs,[
+    {label:'χ²(k)',data:xs.map(x=>chiPDF(x,k)),borderColor:'#D85A30',borderWidth:2.5,fill:false,tension:.3},
+    {label:'Normal(k,2k)',data:xs.map(x=>normPDF(x,k,Math.sqrt(2*k))),borderColor:'#888780',borderWidth:1.5,fill:false,tension:.4,borderDash:[4,3]}
+  ],'x (x > 0)');
+}
+
+// Student-t
+function drawTDist(){
+  const nu=parseInt(document.getElementById('td-nu').value);
+  document.getElementById('td-nu-out').textContent=nu;
+  const xs=ls(-6,6,150);
+  mkLine('c-tdist',xs,[
+    {label:'t(ν)',data:xs.map(x=>tPDF(x,nu)),borderColor:'#378ADD',borderWidth:2.5,fill:false,tension:.3},
+    {label:'Normal(0,1)',data:xs.map(x=>normPDF(x,0,1)),borderColor:'#888780',borderWidth:1.5,fill:false,tension:.4,borderDash:[4,3]}
+  ]);
+}
+
+// Log-Normal
+function drawLNorm(){
+  const m=parseFloat(document.getElementById('ln-mu').value);
+  const s=parseFloat(document.getElementById('ln-sig').value);
+  document.getElementById('ln-mu-out').textContent=m.toFixed(1);
+  document.getElementById('ln-sig-out').textContent=s.toFixed(1);
+  const xs=ls(0.01,10,150);
+  mkLine('c-lnorm',xs,[{label:'Log-Normal(μ,σ²)',data:xs.map(x=>lnPDF(x,m,s)),borderColor:'#639922',borderWidth:2.5,fill:false,tension:.3}],'x (x > 0)');
+}
+
+// Weibull
+function drawWeib(){
+  const k=parseFloat(document.getElementById('wb-k').value);
+  const l=parseFloat(document.getElementById('wb-l').value);
+  document.getElementById('wb-k-out').textContent=k.toFixed(1);
+  document.getElementById('wb-l-out').textContent=l.toFixed(1);
+  const xs=ls(0.01,5,150);
+  mkLine('c-weib',xs,[
+    {label:'Weibull(k,λ)',data:xs.map(x=>weibPDF(x,k,l)),borderColor:'#D4537E',borderWidth:2.5,fill:false,tension:.3},
+    {label:'Exp (k=1)',data:xs.map(x=>weibPDF(x,1,l)),borderColor:'#888780',borderWidth:1.5,fill:false,tension:.3,borderDash:[4,3]}
+  ],'x (x > 0)');
+}
+
+// Cauchy
+(function(){
+  const xs=ls(-8,8,200);
+  mkLine('c-cauchy2',xs,[
+    {label:'Cauchy(0,1)',data:xs.map(x=>cauchyPDF(x)),borderColor:'#E24B4A',borderWidth:2.5,fill:false,tension:.3},
+    {label:'Normal(0,1)',data:xs.map(x=>normPDF(x,0,1)),borderColor:'#888780',borderWidth:1.5,fill:false,tension:.4,borderDash:[4,3]}
+  ]);
+})();
+
+function showMain(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  el.classList.add('on');
+  // init charts on first show
+  if(id==='disc'){ drawBern();drawBinom();drawGeom();drawNegBin();drawPois();drawHyper();drawDUnif(); }
+  if(id==='cont'){ drawNorm2();drawExp2();drawGamma2();drawBeta2();drawChiSq();drawTDist();drawLNorm();drawWeib(); }
+}
+
+function showSub(group,id,el){
+  document.querySelectorAll('#'+group+' .dpanel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('#'+group+' .sub').forEach(s=>s.classList.remove('on'));
+  document.getElementById(group+'-'+id).classList.add('on');
+  el.classList.add('on');
+}
+
+// Init first visible panel
+drawBern();drawBinom();drawGeom();drawNegBin();drawPois();drawHyper();drawDUnif();
+</script>
+</body>
+</html>
